@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDUCAMPUS | Online Quiz</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc;
+        }
+        .text-shadow-custom {
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.4);
+        }
+        /* Custom styles to mimic the look from the screenshot */
+        .quiz-container {
+            max-width: 900px;
+        }
+        .question-card {
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .question-header {
+            background-color: #fce7e7; /* Light red/pinkish header */
+            padding: 1rem;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            font-weight: 600;
+            color: #b91c1c;
+        }
+        .question-body {
+            background-color: #fff;
+            padding: 1.5rem;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background-color: #f0f8ff; /* Light blue background for options */
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 0.5rem;
+            transition: background-color 0.2s;
+        }
+        .option-label:hover {
+            background-color: #e0f0ff;
+        }
+        .option-label input[type="radio"] {
+            margin-right: 1rem;
+            accent-color: #b91c1c; /* Red accent for radios */
+        }
+        #result-container {
+            transition: opacity 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Header for the Quiz Page (Mimicking the Navbar) -->
+    <header class="bg-white shadow-lg sticky top-0 w-full z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <div class="text-white bg-red-600 p-2 rounded-lg mr-3 shadow-md">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0v6m0 0l-9-5 9-5 9 5-9 5z"></path>
+                        </svg>
+                    </div>
+                    <span class="text-2xl font-extrabold text-gray-800">EDUCAMPUS</span>
+                </div>
+                <!-- User Info and Logout -->
+                <div class="flex items-center space-x-4 text-gray-600 font-semibold">
+                    <span class="text-lg text-red-600">WELCOME: ANUSHKA</span>
+                    <a href="#" class="px-3 py-1 bg-gray-100 rounded-md hover:bg-red-100 transition duration-150">Logout</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Quiz Content Area -->
+    <main id="quiz-page" class="py-10 px-4">
+        <div class="quiz-container mx-auto">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Online Examination: Web Fundamentals</h2>
+
+            <!-- Quiz Form Container -->
+            <form id="quiz-form">
+                <!-- Questions will be inserted here by JavaScript -->
+            </form>
+            
+            <div class="flex justify-center mt-8">
+                <button id="submit-quiz-btn" class="px-8 py-3 bg-red-600 text-white font-bold rounded-lg shadow-xl hover:bg-red-700 transition duration-300 transform hover:scale-105 uppercase tracking-wider">
+                    Submit Test & View Result
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Result Display Container (Initially Hidden) -->
+    <section id="result-container" class="hidden py-16 px-4" style="background-color: #f7f9fc;">
+        <div class="quiz-container mx-auto bg-white p-8 rounded-xl shadow-2xl">
+            <div class="flex justify-center mb-6">
+                 <div class="text-white bg-red-600 p-3 rounded-full shadow-lg">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+            </div>
+            <h2 class="text-4xl font-extrabold text-gray-800 text-center mb-6">Result</h2>
+            
+            <div class="space-y-4 text-center">
+                <p class="text-xl font-semibold text-gray-700 border-b pb-2">Total Questions: <span id="total-questions" class="text-red-600"></span></p>
+                <p class="text-xl font-semibold text-gray-700 border-b pb-2">Attempted Questions: <span id="attempted-questions" class="text-red-600"></span></p>
+                <p class="text-xl font-semibold text-gray-700 border-b pb-2">Correct Answers: <span id="correct-answers" class="text-green-600 font-bold"></span></p>
+                <p class="text-xl font-semibold text-gray-700">Wrong Answers: <span id="wrong-answers" class="text-red-600 font-bold"></span></p>
+            </div>
+
+            <div class="flex justify-center mt-8">
+                <button onclick="location.reload()" class="px-6 py-2 bg-gray-800 text-white font-bold rounded-lg hover:bg-gray-700 transition duration-300">
+                    Take Another Test
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- JavaScript for Quiz Logic -->
+    <script>
+        const questions = [
+            {
+                question: "Which technology is responsible for the structure and content of a web page?",
+                options: ["CSS", "JavaScript", "HTML", "PHP"],
+                answer: "HTML"
+            },
+            {
+                question: "Which property is used in CSS for flexible, one-dimensional layouts?",
+                options: ["CSS Grid", "Flexbox", "Box Model", "Table Layout"],
+                answer: "Flexbox"
+            },
+            {
+                question: "What does PHP stand for?",
+                options: ["Personal Home Page", "Pre Hypertext Processor", "Hypertext Preprocessor", "Programming Home Page"],
+                answer: "Hypertext Preprocessor"
+            },
+            {
+                question: "In HTML forms, which attribute is essential for grouping radio buttons so only one can be selected?",
+                options: ["value", "type", "name", "id"],
+                answer: "name"
+            }
+        ];
+
+        const quizForm = document.getElementById('quiz-form');
+        const submitBtn = document.getElementById('submit-quiz-btn');
+        const quizPage = document.getElementById('quiz-page');
+        const resultContainer = document.getElementById('result-container');
+
+        // Function to render the quiz questions
+        function renderQuiz() {
+            questions.forEach((q, index) => {
+                const questionIndex = index + 1;
+                const questionHtml = `
+                    <div class="question-card" id="q-${questionIndex}">
+                        <div class="question-header">Question ${questionIndex}: ${q.question}</div>
+                        <div class="question-body">
+                            <div class="space-y-2">
+                                ${q.options.map((option, optIndex) => `
+                                    <label class="option-label">
+                                        <input type="radio" name="question-${questionIndex}" value="${option}" class="w-4 h-4">
+                                        <span class="text-gray-700">${optIndex + 1}) ${option}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                quizForm.innerHTML += questionHtml;
+            });
+        }
+
+        // Function to handle quiz submission and scoring
+        function submitQuiz(event) {
+            event.preventDefault();
+            
+            let correctCount = 0;
+            let attemptedCount = 0;
+
+            questions.forEach((q, index) => {
+                const questionIndex = index + 1;
+                const selectedOption = document.querySelector(`input[name="question-${questionIndex}"]:checked`);
+                
+                // Check if the question was attempted
+                if (selectedOption) {
+                    attemptedCount++;
+                    const userAnswer = selectedOption.value;
+                    const isCorrect = (userAnswer === q.answer);
+
+                    // Evaluation logic
+                    if (isCorrect) {
+                        correctCount++;
+                    }
+                    
+                    // Highlight the question in the UI (optional, for feedback)
+                    const card = document.getElementById(`q-${questionIndex}`);
+                    card.classList.remove('border-gray-300'); // Remove default border
+                    if (isCorrect) {
+                        card.style.borderColor = '#10b981'; // Green for correct
+                        card.style.boxShadow = '0 0 10px rgba(16, 185, 129, 0.5)';
+                    } else {
+                        card.style.borderColor = '#ef4444'; // Red for wrong
+                        card.style.boxShadow = '0 0 10px rgba(239, 68, 68, 0.5)';
+                    }
+                }
+            });
+
+            // Display Results
+            const totalQuestions = questions.length;
+            const wrongCount = attemptedCount - correctCount;
+
+            document.getElementById('total-questions').textContent = totalQuestions;
+            document.getElementById('attempted-questions').textContent = attemptedCount;
+            document.getElementById('correct-answers').textContent = correctCount;
+            document.getElementById('wrong-answers').textContent = wrongCount;
+
+            // Hide quiz, show results
+            quizPage.classList.add('hidden');
+            resultContainer.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' }); // Scroll to top to see results
+        }
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', renderQuiz);
+        submitBtn.addEventListener('click', submitQuiz);
+
+    </script>
+</body>
+</html>
